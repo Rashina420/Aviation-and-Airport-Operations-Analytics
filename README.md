@@ -67,7 +67,13 @@ Airport managers need this data to plan staff, gates, runway usage, and to reduc
 
 ## 5. Phase 1 - Data Cleaning
 
-**1. Split One Column Into Two Columns:**
+**1. Sample Selection:**
+The original dataset contains approximately 3 million records covering US domestic flight operations from August 2019 to August 2023.
+Due to Excel's worksheet row limitations and to make data preprocessing manageable, a smaller sample of the dataset was selected for this project.
+Since the dates were mixed across different years in the dataset, I took the first 1000 rows for analysis.
+The selected sample will be used for data cleaning, transformation, and visualization in Power BI.
+
+**2. Split One Column Into Two Columns:**
 - In the original dataset, Airline Name and Country Code were combined in a single column
 - Example: `American Airlines - US`
 - This single column was splitted into two separate columns for better analysis:
@@ -76,21 +82,21 @@ Airport managers need this data to plan staff, gates, runway usage, and to reduc
 - Method Used: Excel Data -> Text to Columns -> Delimited by `-` / Space
 - After splitting, both columns were trimmed and cleaned to remove extra spaces
 
-**2. Deleted Unnecessary Columns (11 Columns):**
+**3. Deleted Unnecessary Columns (11 Columns):**
 AIRLINE_DOT, DOT_CODE, FL_NUMBER, TAXI_OUT, TAXI_IN, WHEELS_OFF, WHEELS_ON, CRS_ELAPSED_TIME, ELAPSED_TIME, AIR_TIME, DIVERTED
 - These columns were duplicate or not needed for dashboard
 
-**3. Removed Duplicates:**
+**4. Removed Duplicates:**
 - Checked for duplicate rows in the dataset
 - Method Used: Excel Data -> Remove Duplicates
 - for ensuring each flight is counted only once and dashboard numbers are correct
 
-**4. Time Format Conversion:**
+**5. Time Format Conversion:**
 - Original time was in HHMM format like 2100, 1352
 - Converted 4 columns to proper Time format like 21:00, 13:52
 - Columns cleaned: CRS_DEP_TIME, DEP_TIME, CRS_ARR_TIME, ARR_TIME
 
-**5. Handled Blank Cells in Cancellation Reason - Created New Column FLIGHT_STATUS:**
+**6. Handled Blank Cells in Cancellation Reason - Created New Column FLIGHT_STATUS:**
 - In original data, CANCELLATION_REASON was blank for most flights
 - Blank does NOT mean missing data. Blank means the flight was Operated (Not Cancelled)
 - Only cancelled flights have a code in CANCELLATION_REASON - A=Airline, B=Weather, C=NAS, D=Security
@@ -102,7 +108,7 @@ AIRLINE_DOT, DOT_CODE, FL_NUMBER, TAXI_OUT, TAXI_IN, WHEELS_OFF, WHEELS_ON, CRS_
 **Formula Used for FLIGHT_STATUS:**
 =IF([@[CANCELLED]]=1,"Cancelled","Operated")
 
-**6. Handled Blank Cells in Delay Reason Columns - Replaced Blank with 0:**
+**7. Handled Blank Cells in Delay Reason Columns - Replaced Blank with 0:**
 - Delay reason columns had many blanks:
     - AIR_SYSTEM_DELAY, SECURITY_DELAY, AIRLINE_DELAY, LATE_AIRCRAFT_DELAY, WEATHER_DELAY
 - Blank here does NOT mean missing data. Blank means 0 minutes delay for that reason
@@ -111,13 +117,13 @@ AIRLINE_DOT, DOT_CODE, FL_NUMBER, TAXI_OUT, TAXI_IN, WHEELS_OFF, WHEELS_ON, CRS_
 - Method Used: Select columns -> Find & Select -> Go To Special -> Blanks -> Type 0 -> Ctrl + Enter
 - After this, total delay can be calculated correctly without blank errors
 
-**7. Handled Blank Cells in DEP_DELAY and ARR_DELAY - Replaced Blank with 0:**
+**8. Handled Blank Cells in DEP_DELAY and ARR_DELAY - Replaced Blank with 0:**
 - DEP_DELAY and ARR_DELAY also had blank cells
 - Blank means the flight had no delay recorded / flight was on time or cancelled
 - For clean calculation of Average Delay and Total Delay in dashboard, all blanks were replaced with 0
-**8. Blank Handling in Time Columns:**
+**9. Blank Handling in Time Columns:**
 - Blank in DEP_TIME / ARR_TIME kept as blank - these are cancelled flights, so no departure/arrival time
-**9. Formula to Value:**
+**10. Formula to Value:**
 - Formulas converted to values using Paste Special > Values to avoid #REF! error
 
 ### Formulas Used for Time Conversion:

@@ -147,12 +147,107 @@ AIRLINE_DOT, DOT_CODE, FL_NUMBER, TAXI_OUT, TAXI_IN, WHEELS_OFF, WHEELS_ON, CRS_
 - IF(Value="","",...) = Keeps blank as blank for cancelled flights
 
 After applying formula, columns were formatted as Time - 13:30 (HH:MM)
+### Tool:Microsoft Excel
 
-## 6. Tools Used
-- Microsoft Excel - Data Cleaning
+---
 
-## 7. Files
-- Flight_Delay_Cleaned_Phase1.xlsx - Cleaned dataset after Phase 1
+##  Phase 2: Dashboard Development in Power BI
+
+In this phase, I transformed the cleaned dataset from Phase 1 into an interactive Power BI dashboard with 3 pages - Overview, Flight Delay Analysis, and Airport Performance Analysis.
+
+###  1. DAX Measures Created
+
+#### Equations Used:
+
+Total Flights = COUNTA(flights_data[AIRLINE])
+
+Cancelled Flights = CALCULATE(COUNTROWS(flights_data),flights_data[CANCELLED]=1)
+
+Delayed Flights = CALCULATE(COUNTROWS(flights_data), flights_data[ARR_DELAY] >= 15)
+
+Cancellation Rate = DIVIDE( CALCULATE(COUNTROWS(flights_data), flights_data[Cancelled] = 1),COUNTROWS(flights_data))
+
+Avg Arrival Delay = AVERAGE(Flights[ArrDelay])
+
+Avg Departure Delay = AVERAGE(Flights[DepDelay])
+
+Most Cancelled Airline = 
+TOPN(1, ADDCOLUMNS(VALUES(Flights[Airline]), "Count", [Cancelled Flights]), [Count])
+
+Top Reason for Delay = 
+TOPN(1, ADDCOLUMNS(VALUES(Flights[Cancellation Reason]), "Count", [Cancelled Flights]), [Count])
 
 
+| Measure Name | Purpose |
+| :--- | :--- |
+| Total Flights | Total number of flights |
+| Cancelled Flights | Total cancelled flights |
+| Delayed Flights | Flights delayed > 15 mins |
+| Cancellation Rate | % of cancelled flights |
+| Avg Arrival Delay | Average arrival delay in mins |
+| Avg Departure Delay | Average departure delay in mins |
 
+
+### 2. Calculated Columns Created
+
+
+| Column Name | Logic / Purpose |
+| :--- | :--- |
+| Day Name | Day name from FL_DATE - Monday, Tuesday etc. Used for Cancelled Flights by Day Name chart |
+| MonthYear Sort | Year + Month in number format like 202308 - Used to sort Month-Year correctly |
+| Month-Year | Month and Year together like Aug 2023 - Used for Line Chart trend |
+| FlightNoText | Flight Number converted to Text - Used to show Most Delayed Flight card without sum |
+| DEST_CITY (groups) | DEST_CITY grouped into Top Cities and Other - Used to group small cities together |
+
+### 3. KPIs Created
+
+| KPI | Value |
+| :--- | :--- |
+| Total Flights | 999 |
+| Delayed Flights | 182 |
+| Cancelled Flights | 27 |
+| Cancellation Rate | 3% |
+| Avg Arrival Delay | 3.89 mins |
+| Most Cancelled Airline | Southwest Airlines Co. |
+| Most Delayed Flight | 3615 |
+| Top Reason for Delay | Carrier |
+
+### 4. Charts Created
+
+#### Page 1: Overview
+- KPI Cards - Total Flights, Delayed Flights, Cancellation Rate, Cancelled Flights, Avg Arrival Delay
+- Donut Chart - Flights by Cancellation Code
+- Bar Chart - Total Flights by Airline
+- Cards - Most Cancelled Airline, Most Delayed Flight, Top Reason for Delay
+
+#### Page 2: Flight Delay Analysis
+- Column Chart - Main Reason for Delay
+- Bar Chart - Cancelled Flights by Day Name
+- Line Chart - Cancelled Flights Trend Over Time (Year & Month)
+- Pie Chart - Cancellations by Reason Code
+- Treemap - Cancellations by Airline
+
+#### Page 3: Airline Performance Analysis
+- Bar Chart - Top 10 Departure Airports
+- Bar Chart - Top 10 Arrival Airports
+- Column Chart - Average Arrival vs Departure Delay by Origin City
+
+Slicers Used (Synced across all pages): Airline, Month, Year
+
+### 5. Overall Analysis
+
+1. Cancellations are low but concentrated: Overall cancellation rate is only 3%, but most cancellations are from a few airlines, mainly Southwest Airlines Co.
+2. Late Aircraft Delay is the main reason for delay: Most delay minutes are caused by Late Aircraft Delay, followed by Carrier Delay and Weather Delay. For cancellations, Carrier is the main reason, followed by Weather and NAS.
+3. Delays are a bigger problem than cancellations: 182 out of 999 flights were delayed by more than 15 minutes.
+4. Day-wise pattern: Cancellations vary by Day Name, with certain weekdays showing higher cancellations.
+5. Trend over time: Cancelled flights show ups and downs by Year and Month, with peaks in specific months due to weather and holiday traffic.
+6. Airport performance: Top airports handle the most flights but also show higher average departure delay compared to arrival delay, meaning delays start at origin.
+7. Arrival vs Departure Delay: Average departure delay is higher, which directly impacts arrival delay at destination cities.
+
+Conclusion: Delays are driven mainly by Late Aircraft Delay and departure delays, while cancellations are mainly carrier and weather related. One late flight causes the next flight to be late, so improving aircraft turnaround time and focusing on top airlines / airports can significantly improve overall performance.
+
+### 6. References
+
+- Dataset: Downloaded from Kaggle - US Flight Delay and Cancellation Dataset
+- AI Assistance: ChatGPT used for Learning Data Set, DAX 
+- Tool: Microsoft Power BI
